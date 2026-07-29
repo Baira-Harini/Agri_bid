@@ -1,0 +1,98 @@
+{% extends "app_base.html" %}
+{% block title %}Auction Success Predictor{% endblock %}
+{% block page_title %}AI Auction Success Predictor{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3">Draft Auction Details</h6>
+      <form method="POST" data-loading-text="Predicting...">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label">Crop Name</label>
+          <input type="text" name="crop_name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Quantity (kg)</label>
+          <input type="number" step="0.1" name="quantity_kg" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Reserve / Minimum Price (₹)</label>
+          <input type="number" step="0.01" name="reserve_price" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Quality Grade</label>
+          <select name="quality_grade" class="form-select">
+            <option value="A">Grade A</option>
+            <option value="B" selected>Grade B</option>
+            <option value="C">Grade C</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Planned Duration (hours)</label>
+          <select name="duration_hours" class="form-select">
+            <option value="24">24</option>
+            <option value="48" selected>48</option>
+            <option value="72">72</option>
+            <option value="96">96</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Will you upload a crop photo?</label>
+          <select name="has_image" class="form-select">
+            <option value="yes" selected>Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-agri w-100"><i class="bi bi-graph-up"></i> Predict Success</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card p-4 fade-in-up mb-3">
+      {% if result.note %}<div class="alert alert-info small">{{ result.note }}</div>{% endif %}
+      <div class="text-center mb-3">
+        <div class="display-4 fw-bold {{ 'demand-high' if result.success_score >= 70 else ('demand-medium' if result.success_score >= 40 else 'demand-low') }}">
+          {{ result.success_score }}%
+        </div>
+        <div class="text-muted">Predicted Success Score</div>
+      </div>
+      <div class="progress mb-2" style="height: 24px;">
+        <div class="progress-bar {{ 'bg-success' if result.success_score >= 70 else ('bg-warning' if result.success_score >= 40 else 'bg-danger') }}"
+             style="width: {{ result.success_score }}%;">{{ result.success_score }}%</div>
+      </div>
+    </div>
+
+    <div class="card p-4 fade-in-up mb-3">
+      <h6 class="mb-3"><i class="bi bi-lightbulb text-success"></i> Recommended Improvements</h6>
+      <ul class="list-group list-group-flush">
+        {% for r in result.recommendations %}
+        <li class="list-group-item"><i class="bi bi-arrow-right-short text-success"></i> {{ r }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-info-circle text-success"></i> Why this score? (Explainable AI)</h6>
+      <ul class="list-group list-group-flush">
+        {% for e in result.explanation %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <strong>{{ e.factor }}</strong>
+            <span class="text-muted small">{{ e.importance_pct }}% model importance</span>
+          </div>
+          <div class="text-muted small">{{ e.detail }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <div class="card p-4 text-center text-muted fade-in-up h-100 d-flex align-items-center justify-content-center">
+      <div><i class="bi bi-graph-up display-4"></i><p class="mt-2 mb-0">Fill in your draft auction details to predict its success before publishing.</p></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% block title %}Marketplace{% endblock %}
+{% block page_title %}Direct Marketplace{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% for c in crops %}
+  <div class="col-md-4">
+    <div class="card p-3 fade-in-up h-100">
+      {% if c.image_path %}
+        <img src="{{ url_for('static', filename=c.image_path) }}" class="rounded mb-2" style="height:150px; object-fit:cover;">
+      {% else %}
+        <div class="rounded mb-2 bg-success-subtle d-flex align-items-center justify-content-center" style="height:150px;">
+          <i class="bi bi-basket fs-1 text-success"></i>
+        </div>
+      {% endif %}
+      <h6 class="mb-1">{{ c.name }}{% if c.variety %} <span class="text-muted small">({{ c.variety }})</span>{% endif %}</h6>
+      <p class="text-muted small mb-1">Sold by {{ c.farmer.name }}</p>
+      <p class="small mb-2">Available: <strong>{{ c.quantity_kg }} kg</strong> &middot; ₹40/kg</p>
+      {% if current_user.role == 'buyer' %}
+      <form method="POST" action="{{ url_for('marketplace.add_to_cart', crop_id=c.id) }}" class="d-flex gap-2 mt-auto">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="number" step="0.1" name="quantity_kg" value="1" min="0.1" class="form-control form-control-sm" style="width:90px;">
+        <button class="btn btn-sm btn-agri"><i class="bi bi-cart-plus"></i></button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">No products listed yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "app_base.html" %}
+{% block title %}Carbon-Friendly Buyer Recommendations{% endblock %}
+{% block page_title %}Carbon-Friendly Buyer Recommendations{% endblock %}
+{% block content %}
+<div class="card p-4 fade-in-up mb-3">
+  <form method="POST" class="row g-3 align-items-end" data-loading-text="Ranking buyers...">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-5">
+      <label class="form-label">Crop Name</label>
+      <input type="text" name="crop_name" class="form-control" required>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label">Quantity (kg)</label>
+      <input type="number" step="0.1" name="quantity_kg" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-agri w-100"><i class="bi bi-recycle"></i> Rank Buyers</button>
+    </div>
+  </form>
+</div>
+
+{% if results %}
+<div class="table-responsive">
+  <table class="table align-middle bg-white fade-in-up">
+    <thead>
+      <tr>
+        <th>Buyer</th><th>Distance</th><th>Est. Profit</th><th>Carbon (kg CO₂)</th>
+        <th>Sustainability</th><th>Overall Score</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>
+          <div class="fw-semibold">{{ r.buyer.company_name or r.buyer.buyer_name }}</div>
+          <div class="text-muted small text-capitalize">{{ r.buyer.buyer_type }} &middot; {{ r.buyer.location or "—" }}</div>
+        </td>
+        <td>{{ r.distance_km }} km</td>
+        <td>₹{{ "%.0f"|format(r.profit) }}</td>
+        <td>{{ r.carbon_kg }}</td>
+        <td>
+          <div class="progress" style="height: 18px; width: 90px;">
+            <div class="progress-bar bg-success" style="width: {{ r.sustainability_score }}%;"></div>
+          </div>
+          <span class="small text-muted">{{ r.sustainability_score }}</span>
+        </td>
+        <td><span class="badge fs-6" style="background-color:#1f7a3f;">{{ r.overall_score }}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#exp-{{ loop.index }}">
+            <i class="bi bi-info-circle"></i>
+          </button>
+        </td>
+      </tr>
+      <tr class="collapse" id="exp-{{ loop.index }}">
+        <td colspan="7" class="bg-light small">
+          <strong>Why this score? (Explainable AI)</strong>
+          <ul class="mb-0">
+            {% for e in r.explanation %}
+            <li>{{ e.factor }} — {{ e.detail }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card p-4 text-center text-muted fade-in-up">
+  <i class="bi bi-recycle display-4"></i>
+  <p class="mt-2 mb-0">Enter a crop and quantity to get a ranked, carbon-aware list of buyers.</p>
+</div>
+{% endif %}
+{% endblock %}

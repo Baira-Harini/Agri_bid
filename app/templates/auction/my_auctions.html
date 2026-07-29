@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+{% block title %}My Auctions{% endblock %}
+{% block page_title %}My Auctions{% endblock %}
+{% block content %}
+<div class="card p-3 fade-in-up">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Crop</th><th>Qty</th><th>Min Price</th><th>Highest Bid</th><th>Status</th><th>Closes</th><th></th></tr></thead>
+      <tbody>
+      {% for a in auctions %}
+      <tr>
+        <td>{{ a.crop_name }}</td>
+        <td>{{ a.quantity_kg }} kg</td>
+        <td>₹{{ a.minimum_price }}</td>
+        <td>{{ "₹%.0f"|format(a.highest_bid.amount) if a.highest_bid else "No bids yet" }}</td>
+        <td><span class="badge {{ 'bg-success' if a.status=='open' else 'bg-secondary' }}">{{ a.status }}</span></td>
+        <td class="small text-muted">{{ a.closes_at.strftime('%d %b, %H:%M') if a.closes_at else "—" }}</td>
+        <td><a href="{{ url_for('auction.detail', auction_id=a.id) }}" class="btn btn-sm btn-outline-success">View</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-muted small">No auctions yet. <a href="{{ url_for('auction.create') }}">Create one &rarr;</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

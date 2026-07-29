@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card auth-card p-4">
+    <h4 class="text-center mb-1">Welcome Back</h4>
+    <p class="text-center text-muted small mb-4">Login to your AgriBid AI account</p>
+    <form method="POST" data-loading-text="Signing in...">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-agri w-100">Login</button>
+    </form>
+    <p class="text-center text-muted small mt-3 mb-0">
+      New here? <a href="{{ url_for('auth.register_farmer') }}">Register as Farmer</a> or
+      <a href="{{ url_for('auth.register_buyer') }}">Register as Buyer</a>
+    </p>
+    <p class="text-center text-muted small mt-2 mb-0">
+      Admin login uses the predefined admin account (see README).
+    </p>
+  </div>
+</div>
+{% endblock %}

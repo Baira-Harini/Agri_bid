@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}
+{% block title %}Harvest Timing Advisor{% endblock %}
+{% block page_title %}Harvest Timing Advisor{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3">Enter Crop Details</h6>
+      <form method="POST" data-loading-text="Calculating...">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label">Crop Name</label>
+          <input type="text" name="crop_name" class="form-control" placeholder="e.g. Tomato" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Current Market Price (₹/quintal)</label>
+          <input type="number" step="0.01" name="current_price" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-agri w-100"><i class="bi bi-calendar-check"></i> Get Advice</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card p-4 fade-in-up">
+      <h6 class="text-muted">Recommendation</h6>
+      <p class="fs-5">{{ result.advice }}</p>
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="border rounded p-3">
+            <div class="text-muted small">Best Harvest Window</div>
+            <div class="fw-bold">{{ result.best_harvest_date }}</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="border rounded p-3">
+            <div class="text-muted small">Expected Profit</div>
+            <div class="fw-bold">₹{{ "%.0f"|format(result.expected_profit) }}</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="border rounded p-3">
+            <div class="text-muted small">Price Trend</div>
+            <div class="fw-bold">{{ result.price_trend }}</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="border rounded p-3">
+            <div class="text-muted small">Demand Level</div>
+            <div class="fw-bold">{{ result.demand_level }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card p-4 text-center text-muted fade-in-up h-100 d-flex align-items-center justify-content-center">
+      <div><i class="bi bi-calendar-check display-4"></i><p class="mt-2 mb-0">Fill the form to get harvest timing advice combining price and demand trends.</p></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

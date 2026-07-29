@@ -1,0 +1,85 @@
+{% extends "app_base.html" %}
+{% block title %}Farmer Dashboard{% endblock %}
+{% block page_title %}Farmer Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-cash-coin"></i></div>
+      <div><div class="text-muted small">Revenue</div><div class="fs-5 fw-bold">₹{{ "%.0f"|format(revenue) }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-bag-check"></i></div>
+      <div><div class="text-muted small">Total Orders</div><div class="fs-5 fw-bold">{{ orders|length }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-hammer"></i></div>
+      <div><div class="text-muted small">Auctions Listed</div><div class="fs-5 fw-bold">{{ auctions|length }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-award"></i></div>
+      <div><div class="text-muted small">Trust Score</div><div class="fs-5 fw-bold">{{ reputation.trust_score if reputation else 0 }}/100</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card p-3 fade-in-up">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">Recent Auctions</h6>
+        <a href="{{ url_for('auction.create') }}" class="btn btn-sm btn-agri"><i class="bi bi-plus-lg"></i> New Auction</a>
+      </div>
+      {% if auctions %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Crop</th><th>Qty (kg)</th><th>Min Price</th><th>Highest Bid</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for a in auctions %}
+            <tr>
+              <td>{{ a.crop_name }}</td>
+              <td>{{ a.quantity_kg }}</td>
+              <td>₹{{ a.minimum_price }}</td>
+              <td>{{ "₹%.0f"|format(a.highest_bid.amount) if a.highest_bid else "—" }}</td>
+              <td><span class="badge {{ 'bg-success' if a.status=='open' else 'bg-secondary' }}">{{ a.status }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No auctions yet. Create your first auction to start selling.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-award text-success"></i> Reputation</h6>
+      {% if reputation %}
+      <p class="mb-1 small text-muted">Badge</p>
+      <span class="badge bg-success mb-2">{{ reputation.badge }}</span>
+      <p class="mb-1 small text-muted">Completed Orders</p>
+      <p class="mb-2">{{ reputation.completed_orders }}</p>
+      <p class="mb-1 small text-muted">Average Rating</p>
+      <p class="mb-0">{{ reputation.average_rating }} / 5</p>
+      {% else %}
+      <p class="text-muted small mb-0">No reputation data yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-3 fade-in-up mt-3">
+      <h6 class="mb-2"><i class="bi bi-graph-up-arrow text-success"></i> Quick Links</h6>
+      <a href="{{ url_for('farmer.demand_forecast') }}" class="d-block small mb-2">Check demand forecast for a crop &rarr;</a>
+      <a href="{{ url_for('farmer.crop_recommendation') }}" class="d-block small mb-2">Get AI crop recommendations &rarr;</a>
+      <a href="{{ url_for('farmer.harvest_advisor') }}" class="d-block small">Plan your harvest timing &rarr;</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

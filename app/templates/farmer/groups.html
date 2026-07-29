@@ -1,0 +1,63 @@
+{% extends "app_base.html" %}
+{% block title %}Collective Selling{% endblock %}
+{% block page_title %}Collective Selling{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-plus-circle text-success"></i> Create a Group</h6>
+      <form method="POST" action="{{ url_for('farmer.create_group') }}" data-loading-text="Creating...">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label">Group Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Crop Focus</label>
+          <input type="text" name="crop_focus" class="form-control" placeholder="e.g. Cotton">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Your Contribution (kg)</label>
+          <input type="number" step="0.1" name="contributed_kg" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-agri w-100">Create Group</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3">Available Groups</h6>
+      {% if groups %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Group</th><th>Focus Crop</th><th>Total Qty (kg)</th><th></th></tr></thead>
+          <tbody>
+          {% for g in groups %}
+            <tr>
+              <td>{{ g.name }}</td>
+              <td>{{ g.crop_focus or "—" }}</td>
+              <td>{{ g.total_quantity_kg }}</td>
+              <td>
+                {% if g.id in my_group_ids %}
+                  <span class="badge bg-success">Joined</span>
+                {% else %}
+                  <form method="POST" action="{{ url_for('farmer.join_group', group_id=g.id) }}" class="d-flex gap-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="number" step="0.1" name="contributed_kg" class="form-control form-control-sm" placeholder="kg" required style="width:90px;">
+                    <button class="btn btn-sm btn-outline-success">Join</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No groups yet — be the first to create one!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

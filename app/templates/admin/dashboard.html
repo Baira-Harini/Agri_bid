@@ -1,0 +1,89 @@
+{% extends "app_base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div><div class="text-muted small">Farmers</div><div class="fs-5 fw-bold">{{ total_farmers }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-briefcase"></i></div>
+      <div><div class="text-muted small">Buyers</div><div class="fs-5 fw-bold">{{ total_buyers }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-hammer"></i></div>
+      <div><div class="text-muted small">Auctions</div><div class="fs-5 fw-bold">{{ total_auctions }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+      <div><div class="text-muted small">Total Revenue</div><div class="fs-5 fw-bold">₹{{ "%.0f"|format(total_revenue) }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3">Recent Auctions</h6>
+      {% if recent_auctions %}
+      <table class="table table-sm">
+        <thead><tr><th>Crop</th><th>Farmer</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in recent_auctions %}
+        <tr><td>{{ a.crop_name }}</td><td>{{ a.farmer.name }}</td>
+          <td><span class="badge {{ 'bg-success' if a.status=='open' else 'bg-secondary' }}">{{ a.status }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="text-muted small mb-0">No auctions yet.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3">Recent Orders</h6>
+      {% if recent_orders %}
+      <table class="table table-sm">
+        <thead><tr><th>Source</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+        <tr><td class="text-capitalize">{{ o.source.replace('_',' ') }}</td><td>₹{{ o.total_amount }}</td>
+          <td><span class="badge bg-success-subtle text-success">{{ o.status }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="text-muted small mb-0">No orders yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-md-3 col-6">
+    <a href="{{ url_for('admin.manage_users') }}" class="text-decoration-none">
+      <div class="card p-3 fade-in-up text-center"><i class="bi bi-people fs-2 text-success"></i><div class="small mt-1">Manage Users</div></div>
+    </a>
+  </div>
+  <div class="col-md-3 col-6">
+    <a href="{{ url_for('admin.manage_crops') }}" class="text-decoration-none">
+      <div class="card p-3 fade-in-up text-center"><i class="bi bi-flower2 fs-2 text-success"></i><div class="small mt-1">Manage Crops</div></div>
+    </a>
+  </div>
+  <div class="col-md-3 col-6">
+    <a href="{{ url_for('admin.manage_transactions') }}" class="text-decoration-none">
+      <div class="card p-3 fade-in-up text-center"><i class="bi bi-cash-stack fs-2 text-success"></i><div class="small mt-1">Transactions</div></div>
+    </a>
+  </div>
+  <div class="col-md-3 col-6">
+    <a href="{{ url_for('admin.reports') }}" class="text-decoration-none">
+      <div class="card p-3 fade-in-up text-center"><i class="bi bi-bar-chart fs-2 text-success"></i><div class="small mt-1">Reports</div></div>
+    </a>
+  </div>
+</div>
+{% endblock %}

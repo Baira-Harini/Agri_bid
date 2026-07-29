@@ -1,0 +1,101 @@
+{% extends "app_base.html" %}
+{% block title %}AI Negotiation Assistant{% endblock %}
+{% block page_title %}AI Negotiation Assistant{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3">Negotiation Context</h6>
+      <form method="POST" data-loading-text="Analyzing...">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label">Buyer</label>
+          <select name="buyer_id" class="form-select" required>
+            {% for b in buyers %}
+              <option value="{{ b.id }}">{{ b.company_name or b.buyer_name }} ({{ b.buyer_type }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Crop Name</label>
+          <input type="text" name="crop_name" class="form-control" placeholder="e.g. Tomato" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Quantity (kg)</label>
+          <input type="number" step="0.1" name="quantity_kg" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Fair Market Price (₹/quintal)</label>
+          <input type="number" step="0.01" name="fair_price" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Your Asking Price (₹/quintal)</label>
+          <input type="number" step="0.01" name="asking_price" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Is this the crop's peak season?</label>
+          <select name="season_match" class="form-select">
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-agri w-100"><i class="bi bi-chat-dots"></i> Get Negotiation Advice</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card p-4 fade-in-up mb-3">
+      <h6 class="text-muted">Recommendation for {{ result.buyer.buyer_name }}</h6>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <div class="border rounded p-3 text-center">
+            <div class="text-muted small">Recommended Asking Price</div>
+            <div class="fs-4 fw-bold text-success">₹{{ "%.0f"|format(result.recommended_price) }}</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="border rounded p-3 text-center">
+            <div class="text-muted small">Acceptance Probability</div>
+            <div class="fs-4 fw-bold">{{ result.acceptance_probability }}%</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress mb-3" style="height: 22px;">
+        <div class="progress-bar {{ 'bg-success' if result.acceptance_probability >= 60 else ('bg-warning' if result.acceptance_probability >= 35 else 'bg-danger') }}"
+             style="width: {{ result.acceptance_probability }}%;">{{ result.acceptance_probability }}%</div>
+      </div>
+      <div class="border rounded p-3 mb-3">
+        <div class="text-muted small mb-1">Suggested Counter-Offer (if buyer pushes back)</div>
+        <div class="fw-bold">₹{{ "%.0f"|format(result.counter_offer) }}</div>
+      </div>
+      <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> {{ result.strategy }}</div>
+    </div>
+
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-info-circle text-success"></i> Why this recommendation? (Explainable AI)</h6>
+      {% if result.explanation %}
+      <ul class="list-group list-group-flush">
+        {% for e in result.explanation %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <strong>{{ e.factor }}</strong>
+            <span class="text-muted small">{{ e.importance_pct }}% model importance</span>
+          </div>
+          <div class="text-muted small">{{ e.detail }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted small mb-0">No explanation data available.</p>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="card p-4 text-center text-muted fade-in-up h-100 d-flex align-items-center justify-content-center">
+      <div><i class="bi bi-chat-dots display-4"></i><p class="mt-2 mb-0">Fill the form to get an AI-powered negotiation recommendation with explainable reasoning.</p></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

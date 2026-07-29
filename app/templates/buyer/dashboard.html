@@ -1,0 +1,72 @@
+{% extends "app_base.html" %}
+{% block title %}Buyer Dashboard{% endblock %}
+{% block page_title %}Buyer Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-cash-coin"></i></div>
+      <div><div class="text-muted small">Total Spent</div><div class="fs-5 fw-bold">₹{{ "%.0f"|format(total_spent) }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-4 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-hammer"></i></div>
+      <div><div class="text-muted small">Active Bids</div><div class="fs-5 fw-bold">{{ my_bids|length }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-4 col-6">
+    <div class="stat-card fade-in-up d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-trophy"></i></div>
+      <div><div class="text-muted small">Won Auctions</div><div class="fs-5 fw-bold">{{ won_auctions|length }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3">My Recent Bids</h6>
+      {% if my_bids %}
+      <table class="table table-sm">
+        <thead><tr><th>Auction</th><th>My Bid</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for b in my_bids %}
+        <tr>
+          <td><a href="{{ url_for('auction.detail', auction_id=b.auction_id) }}">{{ b.auction.crop_name }}</a></td>
+          <td>₹{{ b.amount }}</td>
+          <td>{{ b.created_at.strftime('%d %b, %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted small mb-0">No bids yet. <a href="{{ url_for('auction.browse') }}">Browse auctions &rarr;</a></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3">Purchase History</h6>
+      {% if purchases %}
+      <table class="table table-sm">
+        <thead><tr><th>Source</th><th>Qty (kg)</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in purchases %}
+        <tr>
+          <td class="text-capitalize">{{ o.source.replace('_',' ') }}</td>
+          <td>{{ o.quantity_kg }}</td>
+          <td>₹{{ o.total_amount }}</td>
+          <td><span class="badge bg-success-subtle text-success">{{ o.status }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted small mb-0">No purchases yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

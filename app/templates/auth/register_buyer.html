@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Buyer Registration{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card auth-card p-4" style="max-width:600px;">
+    <h4 class="text-center mb-1"><i class="bi bi-briefcase text-success"></i> Buyer Registration</h4>
+    <p class="text-center text-muted small mb-4">Create your buyer account to bid on auctions and source produce</p>
+    <form method="POST" data-loading-text="Creating account...">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Company Name</label>
+          <input type="text" name="company_name" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Buyer Name</label>
+          <input type="text" name="buyer_name" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Mobile</label>
+          <input type="text" name="mobile" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Buyer Type</label>
+          <select name="buyer_type" class="form-select">
+            <option value="wholesaler">Wholesaler</option>
+            <option value="retailer">Retailer</option>
+            <option value="exporter">Exporter</option>
+            <option value="processor">Processing Industry</option>
+            <option value="individual">Individual</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" required minlength="6">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-agri w-100 mt-4">Create Buyer Account</button>
+    </form>
+    <p class="text-center text-muted small mt-3 mb-0">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

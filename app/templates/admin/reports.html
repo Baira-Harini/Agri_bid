@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3">Revenue by Crop</h6>
+      {% if crop_totals %}
+      <table class="table table-sm">
+        <thead><tr><th>Crop</th><th>Revenue</th></tr></thead>
+        <tbody>
+        {% for crop, total in crop_totals.items() %}
+        <tr><td>{{ crop }}</td><td>₹{{ "%.0f"|format(total) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="text-muted small mb-0">No order data yet.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3">Recent Demand Forecast Records</h6>
+      {% if demand_data %}
+      <table class="table table-sm">
+        <thead><tr><th>Crop</th><th>Region</th><th>Score</th><th>Level</th></tr></thead>
+        <tbody>
+        {% for d in demand_data %}
+        <tr>
+          <td>{{ d.crop_name }}</td><td>{{ d.region }}</td><td>{{ d.demand_score }}</td>
+          <td><span class="badge {% if d.demand_level=='High' %}bg-success{% elif d.demand_level=='Medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ d.demand_level }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="text-muted small mb-0">No forecast records logged yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

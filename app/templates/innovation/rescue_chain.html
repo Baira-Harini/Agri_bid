@@ -1,0 +1,102 @@
+{% extends "app_base.html" %}
+{% block title %}Smart Unsold Produce Rescue Chain{% endblock %}
+{% block page_title %}Smart Unsold Produce Rescue Chain{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3">Unsold Produce Details</h6>
+      <form method="POST" data-loading-text="Finding best destination...">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if items %}
+        <div class="mb-3">
+          <label class="form-label">Link to an existing listing (optional)</label>
+          <select name="waste_rescue_id" class="form-select">
+            <option value="">-- Manual entry below --</option>
+            {% for i in items %}
+              <option value="{{ i.id }}">{{ i.crop_name }} ({{ i.quantity_kg }} kg)</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label">Crop Name</label>
+          <input type="text" name="crop_name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Quantity (kg)</label>
+          <input type="number" step="0.1" name="quantity_kg" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Quality Grade</label>
+          <select name="quality_grade" class="form-select" id="qualityGrade">
+            <option value="A">Grade A</option>
+            <option value="B" selected>Grade B</option>
+            <option value="C">Grade C</option>
+          </select>
+          <input type="hidden" name="quality_score" id="qualityScore" value="65">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Estimated Remaining Shelf Life (hours)</label>
+          <input type="number" step="1" name="shelf_life_hours" class="form-control" value="24" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Distance to Nearest Destinations (km, avg)</label>
+          <input type="number" step="1" name="distance_km" class="form-control" value="20" required>
+        </div>
+        <button type="submit" class="btn btn-agri w-100"><i class="bi bi-signpost-split"></i> Find Best Rescue Path</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card p-4 fade-in-up mb-3">
+      <div class="text-center mb-2">
+        <i class="bi bi-trophy fs-1 text-success"></i>
+        <h5 class="mt-2">{{ result.recommended_label }}</h5>
+        <p class="text-muted small mb-0">Recommended destination for this produce</p>
+      </div>
+    </div>
+
+    <div class="card p-4 fade-in-up mb-3">
+      <h6 class="mb-3">All Destinations Ranked by Expected Value</h6>
+      {% for d in result.ranked_destinations %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between small">
+          <span>{{ d.label }} {% if not d.eligible %}<span class="text-danger">(shelf-life risk)</span>{% endif %}</span>
+          <span class="fw-bold">₹{{ "%.0f"|format(d.expected_value) }}</span>
+        </div>
+        <div class="progress" style="height: 14px;">
+          <div class="progress-bar {{ 'bg-success' if d.destination == result.recommended_destination else 'bg-secondary' }}"
+               style="width: {{ d.width_pct }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card p-4 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-info-circle text-success"></i> Why this recommendation? (Explainable AI)</h6>
+      <ul class="list-group list-group-flush">
+        {% for e in result.explanation %}
+        <li class="list-group-item small"><strong>{{ e.factor }}</strong> — {{ e.detail }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <div class="card p-4 text-center text-muted fade-in-up h-100 d-flex align-items-center justify-content-center">
+      <div><i class="bi bi-signpost-split display-4"></i><p class="mt-2 mb-0">Fill the form to find the highest-value destination for unsold produce.</p></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById("qualityGrade").addEventListener("change", function () {
+  const map = { A: 90, B: 65, C: 40 };
+  document.getElementById("qualityScore").value = map[this.value];
+});
+</script>
+{% endblock %}

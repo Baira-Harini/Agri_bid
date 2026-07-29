@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+{% block title %}Browse Auctions{% endblock %}
+{% block page_title %}Browse Auctions{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% for a in auctions %}
+  <div class="col-md-4">
+    <div class="card p-3 fade-in-up h-100">
+      {% if a.image_path %}
+        <img src="{{ url_for('static', filename=a.image_path) }}" class="rounded mb-2" style="height:150px; object-fit:cover;">
+      {% else %}
+        <div class="rounded mb-2 bg-success-subtle d-flex align-items-center justify-content-center" style="height:150px;">
+          <i class="bi bi-flower2 fs-1 text-success"></i>
+        </div>
+      {% endif %}
+      <h6 class="mb-1">{{ a.crop_name }}</h6>
+      <p class="text-muted small mb-1">By {{ a.farmer.name }} &middot; {{ a.farmer.village or a.farmer.state or "" }}</p>
+      <p class="small mb-1">Quantity: <strong>{{ a.quantity_kg }} kg</strong></p>
+      <p class="small mb-2">Current Highest: <strong>{{ "₹%.0f"|format(a.highest_bid.amount) if a.highest_bid else "₹%.0f"|format(a.minimum_price) ~ " (min)" }}</strong></p>
+      <a href="{{ url_for('auction.detail', auction_id=a.id) }}" class="btn btn-sm btn-agri mt-auto">View & Bid</a>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">No open auctions right now — check back soon.</p>
+  {% endfor %}
+</div>
+{% endblock %}

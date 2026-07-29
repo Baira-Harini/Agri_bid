@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-flower2 text-success"></i> Farmers</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for u in farmers %}
+          <tr>
+            <td>{{ u.farmer_profile.name if u.farmer_profile else "—" }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge {{ 'bg-danger' if u.is_blocked else 'bg-success' }}">{{ 'Blocked' if u.is_blocked else 'Active' }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.toggle_block', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm {{ 'btn-outline-success' if u.is_blocked else 'btn-outline-danger' }}">
+                  {{ 'Unblock' if u.is_blocked else 'Block' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}<tr><td colspan="4" class="text-muted small">No farmers registered yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-3 fade-in-up">
+      <h6 class="mb-3"><i class="bi bi-briefcase text-success"></i> Buyers</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for u in buyers %}
+          <tr>
+            <td>{{ u.buyer_profile.buyer_name if u.buyer_profile else "—" }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge {{ 'bg-danger' if u.is_blocked else 'bg-success' }}">{{ 'Blocked' if u.is_blocked else 'Active' }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.toggle_block', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm {{ 'btn-outline-success' if u.is_blocked else 'btn-outline-danger' }}">
+                  {{ 'Unblock' if u.is_blocked else 'Block' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}<tr><td colspan="4" class="text-muted small">No buyers registered yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

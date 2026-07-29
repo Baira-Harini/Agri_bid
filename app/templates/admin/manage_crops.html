@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block title %}Manage Crops{% endblock %}
+{% block page_title %}Manage Crops{% endblock %}
+{% block content %}
+<div class="card p-3 fade-in-up">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Crop</th><th>Variety</th><th>Farmer</th><th>Quantity</th><th>Grade</th><th>Added</th></tr></thead>
+      <tbody>
+      {% for c in crops %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.variety or "—" }}</td>
+        <td>{{ c.farmer.name }}</td>
+        <td>{{ c.quantity_kg }} kg</td>
+        <td>{% if c.grade %}<span class="badge badge-grade-{{ c.grade }}">{{ c.grade }}</span>{% else %}—{% endif %}</td>
+        <td class="small text-muted">{{ c.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% else %}<tr><td colspan="6" class="text-muted small">No crops listed yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
